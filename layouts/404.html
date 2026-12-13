@@ -1,0 +1,12 @@
+{{ define "main" }}
+<section class="s-page">
+  <div class="s-wrap">
+    <header class="s-page__head">
+      <p class="s-label">404</p>
+      <h1>{{ i18n "s_404_title" }}</h1>
+      <p>{{ i18n "s_404_text" }}</p>
+    </header>
+    <p><a class="s-btn s-btn--primary" href="{{ "/" | relLangURL }}">{{ i18n "s_home" }}</a></p>
+  </div>
+</section>
+{{ end }}

@@ -1,0 +1,12 @@
+{{- /* /llms-full.txt – all indexable pages as Markdown in one file */ -}}
+# {{ site.Params.llms.title }} – full text
+
+> {{ site.Params.llms.summary }}
+{{ range site.Home.AllTranslations }}
+{{- range where .Site.RegularPages "Params.llms" "ne" false }}
+
+---
+
+{{ partial "llms/page.md" (dict "p" . "full" true) }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,45 @@
+{{- /* The rail: brand, an explorer with the pages as files, the outline of the homepage
+       and the profiles. On small screens it turns into a bar at the top. */ -}}
+{{ partial "skip-to-content.html" }}
+{{- $home := site.GetPage "/cv" }}
+{{- $here := .RelPermalink }}
+<header class="w-rail w-glass" id="header">
+  <a class="w-brand" href="{{ site.BaseURL | relLangURL }}">
+    <span class="w-brand__mark">{{ site.Params.logo_text1 }}</span>
+    <span class="w-brand__name">{{ site.Params.logo_text2 }}</span>
+  </a>
+  <nav class="w-tree" aria-label='{{ i18n "primary_navigation" }}'>
+    <p class="w-label">explorer</p>
+    <p class="w-tree__root" aria-hidden="true">▾ ~/{{ site.Params.logo_text1 }}</p>
+    <ul>
+      {{- range site.Menus.header }}
+      {{- $url := .URL | relURL }}
+      {{- $active := or (eq $here $url) (and (ne .URL "/") (not (hasPrefix .URL "/#")) (hasPrefix $here $url)) }}
+      <li>
+        <a href="{{ $url }}"{{ if $active }} aria-current="page"{{ end }}>
+          <span class="w-tree__icon" aria-hidden="true">{{ .Pre | default "·" }}</span>{{ .Identifier | default .Name }}
+        </a>
+      </li>
+      {{- end }}
+      {{- with index $home.Params.actions 1 }}
+      <li><a href="{{ .url | relURL }}"><span class="w-tree__icon" aria-hidden="true">⇩</span>resume.pdf</a></li>
+      {{- end }}
+    </ul>
+  </nav>
+  {{- if .IsHome }}
+  <nav class="w-outline" aria-label="On this page">
+    <p class="w-label">outline</p>
+    <ul>
+      <li><a href="#about"><span aria-hidden="true">#</span> about</a></li>
+      <li><a href="#experience"><span aria-hidden="true">#</span> experience</a></li>
+      <li><a href="#education"><span aria-hidden="true">#</span> education</a></li>
+      <li><a href="#contact"><span aria-hidden="true">#</span> contact</a></li>
+    </ul>
+  </nav>
+  {{- end }}
+  <ul class="w-rail__profiles" aria-label="Profiles">
+    {{- range $home.Params.links }}
+    <li><a href="{{ .url }}" rel="me" title="{{ .name }}"><i class="icon-{{ .icon }}" aria-hidden="true"></i><span class="visually-hidden">{{ .name }}</span></a></li>
+    {{- end }}
+  </ul>
+</header>

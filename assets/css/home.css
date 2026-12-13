@@ -1,0 +1,73 @@
+/* The plain home page (layouts/_default/home.html). It replaces site.css on the home page.
+   Light or dark follows data-bs-theme on <html>, set in head.html (same key as the CV pages). */
+
+@font-face { font-family: "Plex Sans"; src: url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Sans"; src: url(/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plex Sans"; src: url(/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+
+body.p {
+  --p-bg: #111312;
+  --p-fg: #e6e8e6;
+  --p-muted: #9aa19c;
+  --p-faint: #6b726d;
+  --p-line: #262a27;
+  --p-accent: #6fdc9b;
+  margin: 0;
+  background: var(--p-bg);
+  color: var(--p-fg);
+  font: 400 17px/1.65 "Plex Sans", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+html[data-bs-theme="light"] body.p {
+  --p-bg: #fbfbfa;
+  --p-fg: #1b1d1c;
+  --p-muted: #5c625e;
+  --p-faint: #8a908c;
+  --p-line: #e4e6e4;
+  --p-accent: #1f8a4c;
+}
+html[data-bs-theme="dark"] { color-scheme: dark; }
+html[data-bs-theme="light"] { color-scheme: light; }
+
+.p *, .p *::before, .p *::after { box-sizing: border-box; }
+.p a { color: inherit; text-decoration-color: var(--p-faint); text-underline-offset: 3px; }
+.p a:hover { color: var(--p-accent); text-decoration-color: currentColor; }
+.p main { display: block; max-width: 680px; margin: 0 auto; padding: 72px 24px 64px; outline: none; }
+
+.p-brand { font: 400 15px/1 "Plex Mono", ui-monospace, monospace; color: var(--p-muted); letter-spacing: .02em; margin: 0 0 56px; }
+.p-brand b { color: var(--p-accent); font-weight: 400; }
+
+.p-me { display: flex; gap: 24px; align-items: center; margin-bottom: 36px; }
+.p-me img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: center 20%; background: var(--p-line); flex: none; }
+.p-me h1 { font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+.p-me p { margin: 0; color: var(--p-muted); }
+
+.p-intro { font-size: 19px; margin: 0 0 16px; }
+.p-cta { margin: 0 0 24px; }
+.p-exp { color: var(--p-muted); margin: 0 0 48px; }
+
+.p h2 { font: 400 13px/1 "Plex Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--p-faint); margin: 0 0 20px; }
+
+.p-fit { list-style: none; padding: 0; margin: 0 0 48px; }
+.p-fit li { position: relative; padding-left: 22px; margin-bottom: 10px; }
+.p-fit li::before { content: "–"; position: absolute; left: 0; color: var(--p-accent); }
+.p-fit strong { font-weight: 500; }
+
+.p-contact { margin: 0 0 64px; }
+.p-contact p { margin: 0 0 6px; }
+.p-book { display: inline-block; padding: 8px 16px; border: 1px solid currentColor; border-radius: 6px; text-decoration: none; }
+.p-book:hover { background: var(--p-line); }
+
+.p-imprint { border-top: 1px solid var(--p-line); padding-top: 32px; font-size: 14px; color: var(--p-muted); }
+.p-imprint dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 20px; margin: 0 0 24px; }
+.p-imprint dt { font: 400 11px/1.9 "Plex Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--p-faint); }
+.p-imprint dd { margin: 0; color: var(--p-fg); }
+.p-imprint p { margin: 0 0 10px; }
+
+@media (max-width: 520px) {
+  .p main { padding-top: 48px; }
+  .p-me { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .p-imprint dl { grid-template-columns: 1fr; gap: 2px; }
+  .p-imprint dd { margin-bottom: 10px; }
+}

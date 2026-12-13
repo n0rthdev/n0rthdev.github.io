@@ -1,0 +1,33 @@
+{{- /* Status bar at the bottom of the window: branch, local time in Linz, build info, the side
+       animation control and the theme selector. */ -}}
+<footer class="w-status d-print-none">
+  <span class="w-status__item w-status__branch">⎇ main</span>
+  <span class="w-status__item"><span class="w-dot" aria-hidden="true"></span>linz <time data-clock>--:--:--</time></span>
+  <span class="w-status__fill"></span>
+  <span class="w-status__item">{{ site.Params.footer.notice | default (i18n "footer_notice") | safeHTML }}</span>
+  <span class="w-status__item w-status__wide">hugo {{ hugo.Version }} · build {{ now.Format "2006-01-02" }}</span>
+  <span class="w-status__item w-status__wide">utf-8</span>
+  <div class="w-status__item w-status__fx" data-sidefx hidden></div>
+  {{- if not site.Params.colorTheme.selector.disable.footer }}
+  {{ .Scratch.Set "selectorPlacement" "footer" }}
+  {{ .Scratch.Set "dropdownDirection" "up" }}
+  <div class="w-status__item w-status__theme">{{ partial "selector-theme.html" . }}</div>
+  {{- end }}
+</footer>
+<script>
+  // local time in Linz for the status bar
+  (function () {
+    var clocks = document.querySelectorAll('[data-clock]');
+    if (!clocks.length) return;
+    var format;
+    try {
+      format = new Intl.DateTimeFormat('de-AT', { timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) { return; }
+    function tick() {
+      var text = format.format(new Date());
+      for (var i = 0; i < clocks.length; i++) clocks[i].textContent = text;
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+</script>

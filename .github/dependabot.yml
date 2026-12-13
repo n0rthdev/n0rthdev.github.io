@@ -1,0 +1,28 @@
+# Opens pull requests for theme, npm and GitHub Actions updates.
+# The Hugo version used in CI (HUGO_VERSION in workflows/hugo.yaml) is not covered
+# and has to be bumped manually; the theme's min version is in its hugo.toml.
+version: 2
+updates:
+  # Hugo modules (the adritian theme) are tracked through go.mod
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    allow:
+      # the theme is listed as "// indirect" since nothing imports it from Go code
+      - dependency-type: "all"
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

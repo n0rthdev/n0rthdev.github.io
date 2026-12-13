@@ -1,0 +1,54 @@
+{{- /* Home page: one plain page about me, who I work with, contact and the Impressum.
+       All texts come from the front matter of content/de/_index.md, so that the Markdown copy
+       (home.markdown.md) says exactly the same. Styles: assets/css/home.css. */ -}}
+{{ define "main" }}
+{{- $p := .Params }}
+{{- $b := site.Params.business }}
+{{- $photo := (resources.Get $p.photo).Process "resize 192x webp q85" }}
+
+<p class="p-brand">n0rth<b>.dev</b></p>
+
+<header class="p-me">
+  <img src="{{ $photo.RelPermalink }}" width="96" height="96" alt="{{ $p.photoAlt }}" fetchpriority="high">
+  <div>
+    <h1>{{ $p.name }}</h1>
+    <p>{{ $p.role }}</p>
+  </div>
+</header>
+
+<p class="p-intro">{{ $p.intro }}</p>
+{{- with $b.booking }}
+<p class="p-cta"><a class="p-book" href="{{ . }}" target="_blank" rel="noopener">{{ $p.contact.bookingLabel }}</a></p>
+{{- end }}
+<p class="p-exp">{{ $p.experience }}</p>
+
+<section aria-labelledby="fit">
+  <h2 id="fit">{{ $p.fit.title }}</h2>
+  <ul class="p-fit">
+    {{- range $p.fit.items }}
+    <li><strong>{{ .lead }}</strong> {{ .text }}</li>
+    {{- end }}
+  </ul>
+</section>
+
+<section class="p-contact" aria-labelledby="kontakt">
+  <h2 id="kontakt">{{ $p.contact.title }}</h2>
+  <p>{{ $p.contact.text }}</p>
+  {{- with $b.booking }}
+  <p><a href="{{ . }}" target="_blank" rel="noopener">{{ $p.contact.bookingLabel }}</a></p>
+  {{- end }}
+  <p><a href="mailto:{{ $b.email }}">{{ $b.email }}</a></p>
+</section>
+
+<section class="p-imprint" aria-labelledby="impressum">
+  <h2 id="impressum">{{ $p.imprint.title }}</h2>
+  <dl>
+    {{- range $p.imprint.rows }}
+    <dt>{{ .label }}</dt><dd>{{ .value | markdownify }}</dd>
+    {{- end }}
+  </dl>
+  {{- range $p.imprint.notes }}
+  <p>{{ . | markdownify }}</p>
+  {{- end }}
+</section>
+{{ end }}

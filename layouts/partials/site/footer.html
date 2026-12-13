@@ -1,0 +1,21 @@
+{{- /* Footer of the site frame (only the 404 page uses it now): who, contact, Impressum on the home page. */ -}}
+<footer class="s-footer">
+  <div class="s-wrap s-footer__in">
+    <div class="s-footer__about">
+      <a class="s-brand" href="{{ "/" | relLangURL }}" aria-label="n0rth.dev, {{ i18n "s_home" }}">
+        <span class="s-brand__mark">n0rth<span>.dev</span></span>
+        <span class="s-brand__name">Martin Weber</span>
+      </a>
+    </div>
+    <nav aria-label="{{ i18n "s_footer_profile" }}">
+      <h2 class="s-footer__h">{{ i18n "s_footer_profile" }}</h2>
+      <ul>
+        <li><a href="{{ "/#kontakt" | relLangURL }}">{{ i18n "s_contact" }}</a></li>
+        <li><a href="{{ "/#impressum" | relLangURL }}">{{ i18n "s_footer_imprint" }}</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="s-wrap s-footer__base">
+    <span>{{ i18n "s_footer_rights" }}</span>
+  </div>
+</footer>

@@ -1,0 +1,60 @@
+/* Fonts and design tokens shared by the site pages (site.css) and the CV pages (workspace.css):
+   IBM Plex Sans for reading, IBM Plex Mono for the technical details, a green accent, light and
+   dark. The --w-* names come from the workspace style of the CV. */
+
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2'); }
+
+/* ---- tokens ---- */
+
+:root {
+  --w-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --w-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --w-bg: #f3f5f4;
+  --w-text: #1f2328;
+  --w-muted: rgba(31, 35, 40, .6);
+  --w-faint: rgba(31, 35, 40, .38);
+  --w-line: rgba(31, 35, 40, .12);
+  --w-line-strong: rgba(31, 35, 40, .24);
+  --w-glass: rgba(255, 255, 255, .62);
+  --w-glass-strong: rgba(255, 255, 255, .82);
+  --w-bar: rgba(240, 243, 246, .78);
+  --w-accent: #15a848;
+  --w-accent-text: #0f7b36;
+  --w-accent-soft: rgba(21, 168, 72, .11);
+  --w-on-accent: #ffffff;
+  --w-key: #0550ae;
+  --w-str: #116329;
+  --w-num: #9a6700;
+  --w-err: #cf222e;
+  --w-radius: 4px;
+  --w-blur: blur(14px) saturate(160%);
+  --w-shadow: 0 12px 32px -14px rgba(31, 35, 40, .25);
+  --w-rail: 216px;
+  --w-status: 28px;
+}
+:root[data-bs-theme="dark"] {
+  --w-bg: #0d1117;
+  --w-text: #e6edf3;
+  --w-muted: rgba(230, 237, 243, .6);
+  --w-faint: rgba(230, 237, 243, .36);
+  --w-line: rgba(230, 237, 243, .11);
+  --w-line-strong: rgba(230, 237, 243, .22);
+  --w-glass: rgba(13, 17, 23, .62);
+  --w-glass-strong: rgba(13, 17, 23, .84);
+  --w-bar: rgba(22, 27, 34, .8);
+  --w-accent: #3fd370;
+  --w-accent-text: #56d97f;
+  --w-accent-soft: rgba(63, 211, 112, .11);
+  --w-on-accent: #04140a;
+  --w-key: #79c0ff;
+  --w-str: #a5e0b4;
+  --w-num: #e3b341;
+  --w-err: #ff7b72;
+  --w-shadow: 0 16px 40px -18px rgba(0, 0, 0, .8);
+}

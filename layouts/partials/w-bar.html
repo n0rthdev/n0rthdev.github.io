@@ -1,0 +1,8 @@
+{{- /* Title bar of a window: the file as the active tab, an optional path and a note on
+       the right. Called with a dict: file, path, meta. */ -}}
+<div class="w-win__bar" aria-hidden="true">
+  <span class="w-tab">{{ .file }}</span>
+  {{- with .path }}<span class="w-win__path">{{ . }}</span>{{ end }}
+  <span class="w-win__meta">{{ .meta }}</span>
+  <span class="w-win__ctrl">— □ ×</span>
+</div>

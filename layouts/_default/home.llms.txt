@@ -1,0 +1,31 @@
+{{- /* /llms.txt – curated index for LLMs (llmstxt.org). Rendered once at the root,
+       language-independent header, one section per language. */ -}}
+{{- $l := site.Params.llms -}}
+# {{ $l.title }}
+
+> {{ $l.summary }}
+
+{{ with $l.notes }}{{ . }}
+{{ end }}
+{{- range site.Home.AllTranslations }}
+{{- $isDE := eq .Lang "de" }}
+{{- $pages := where (where .Site.RegularPages "Params.llms" "ne" false) "Params.llmsOptional" "ne" true }}
+## {{ cond $isDE "Seiten (Deutsch)" "Pages (English)" }}
+
+- [{{ .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
+{{- with .Site.GetPage "/cv" }}
+- [{{ .Params.seoTitle | default .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
+{{- end }}
+{{ range $pages.ByWeight }}
+{{- if .OutputFormats.Get "markdown" }}
+- [{{ .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
+{{- end }}
+{{- end }}
+{{ end }}
+## Optional
+{{ range site.Home.AllTranslations }}
+{{- range where .Site.RegularPages "Params.llmsOptional" true }}
+- [{{ .Title }}]({{ with .OutputFormats.Get "markdown" }}{{ .Permalink }}{{ end }}){{ with .Description }}: {{ . }}{{ end }}
+{{- end }}
+{{- end }}
+- [Full text of all pages](/llms-full.txt): every page as Markdown in one file

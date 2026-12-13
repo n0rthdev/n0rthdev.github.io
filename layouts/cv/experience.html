@@ -1,0 +1,29 @@
+{{- /* All positions (content/de/cv/experience/_index.md) as git log, each description in its own window. */ -}}
+{{ define "main" }}
+{{- $jobs := .RegularPages.ByDate.Reverse }}
+<section class="w-win w-glass" aria-labelledby="page-title">
+  {{ partial "w-bar.html" (dict "file" "experience/" "path" "git log --all --graph" "meta" (printf "%d commits · since %s" (len $jobs) (substr (index (last 1 $jobs) 0).Params.duration 0 4))) }}
+  <div class="w-win__body">
+    <h1 id="page-title" class="w-page__title"><span class="w-md" aria-hidden="true"># </span>{{ .Title }}</h1>
+    <div class="w-page__intro">{{ .Content }}</div>
+    <div class="w-actions">
+      {{- with .Params.button1_url }}<a class="w-btn w-btn--primary" href="{{ . }}"><i class="icon-linkedin" aria-hidden="true"></i>{{ $.Params.button1_text }}</a>{{ end }}
+      {{- with .Params.button2_url }}<a class="w-btn" href="{{ . | relURL }}"><i class="icon-download" aria-hidden="true"></i>{{ $.Params.button2_text }}</a>{{ end }}
+    </div>
+    {{ partial "w-gitlog.html" (dict "jobs" $jobs "anchors" true) }}
+  </div>
+</section>
+
+{{- range $i, $job := $jobs }}
+<article id="{{ $job.File.ContentBaseName }}" class="w-win w-glass{{ if eq $i 0 }} is-head{{ end }}" aria-labelledby="{{ $job.File.ContentBaseName }}-title">
+  {{ partial "w-bar.html" (dict "file" (printf "%s.md" $job.File.ContentBaseName) "path" (printf "commit %s" (substr (md5 $job.File.Path) 0 7)) "meta" (replace $job.Params.duration "-" "–")) }}
+  <div class="w-win__body">
+    <header class="w-job__head">
+      <h2 id="{{ $job.File.ContentBaseName }}-title"><a href="{{ $job.RelPermalink }}">{{ $job.Params.jobTitle }}</a></h2>
+      <p><span class="w-strong">{{ $job.Params.company }}</span> <span class="w-muted">· {{ $job.Params.location }} · {{ replace $job.Params.duration "-" "–" }}</span></p>
+    </header>
+    <div class="w-prose">{{ $job.Content }}</div>
+  </div>
+</article>
+{{- end }}
+{{ end }}

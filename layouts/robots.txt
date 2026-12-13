@@ -1,0 +1,32 @@
+{{- /* robots.txt – search and AI-answer bots are always allowed.
+       Training bots depend on params.robots.allowTraining. */ -}}
+# Search engines and AI answer engines (citations / grounding)
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: OAI-AdsBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: DuckAssistBot
+User-agent: Applebot
+Allow: /
+
+# Model training (visibility in model knowledge vs. control over usage)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+{{ if site.Params.robots.allowTraining }}Allow: /{{ else }}Disallow: /{{ end }}
+
+User-agent: *
+Allow: /
+{{- range site.Params.robots.disallow }}
+Disallow: {{ . }}
+{{- end }}
+
+Sitemap: {{ "sitemap.xml" | absURL }}

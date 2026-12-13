@@ -1,25 +1,16 @@
 {
-  "comments": {
-    "dependencies": {},
-    "devDependencies": {
-      "@zetxek/adritian-theme-helper": "github.com/n0rthdev/adritian-free-hugo-theme",
-      "autoprefixer": "github.com/n0rthdev/adritian-free-hugo-theme",
-      "bootstrap": "github.com/n0rthdev/adritian-free-hugo-theme",
-      "bootstrap-print-css": "github.com/n0rthdev/adritian-free-hugo-theme",
-      "particles.js": "github.com/n0rthdev/adritian-free-hugo-theme",
-      "postcss": "github.com/n0rthdev/adritian-free-hugo-theme",
-      "postcss-cli": "github.com/n0rthdev/adritian-free-hugo-theme"
-    }
+  "dependencies": {
+    "dompurify": "^3.4.17",
+    "fuse.js": "^7.5.0"
   },
-  "dependencies": {},
   "devDependencies": {
-    "@zetxek/adritian-theme-helper": "^1.0.3",
-    "autoprefixer": "^10.4.17",
-    "bootstrap": "^5.3.3",
-    "bootstrap-print-css": "^1.0.0",
+    "@zetxek/adritian-theme-helper": "^1.0.5",
+    "autoprefixer": "^10.6.1",
+    "bootstrap": "^5.3.8",
+    "bootstrap-print-css": "^1.0.1",
     "particles.js": "^2.0.0",
-    "postcss": "^8.4.35",
-    "postcss-cli": "^11.0.0"
+    "postcss": "^8.5.29",
+    "postcss-cli": "^12.0.0"
   },
   "name": "n0rthdev",
   "version": "0.1.0"

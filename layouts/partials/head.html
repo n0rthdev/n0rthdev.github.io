@@ -1,0 +1,90 @@
+{{- /* The head of every page. It replaces the theme's head.html: title, description, Open
+       Graph, hreflang and JSON-LD come from seo/head.html (the landing page skill), so
+       there is exactly one of each. The site pages load tokens.css + site.css only; the CV
+       pages (section "cv", the workspace style) keep the theme's stylesheet bundle, which the
+       theme selector and the status bar are built on. */ -}}
+{{- $cv := eq .Section "cv" -}}
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="{{ site.Params.themeColor | default "#15a848" }}" />
+{{ partial "head-favicons.html" . }}
+{{ partial "seo/head.html" . }}
+
+{{- /* light / dark mode before the first paint, the same key and attribute as the theme's
+       color-modes.js, so the site and the CV agree */}}
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('theme');
+      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (stored && stored !== 'auto') {
+        document.documentElement.setAttribute('data-bs-theme', stored);
+      } else {
+        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme-auto', 'true');
+      }
+    } catch (e) {}
+  })();
+</script>
+
+{{- with resources.Get "css/tokens.css" }}
+{{- $tokens := . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $tokens.RelPermalink }}" integrity="{{ $tokens.Data.Integrity }}">
+{{- end }}
+<link rel="preload" href="{{ "fonts/ibm-plex-sans-latin-400-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/ibm-plex-mono-latin-400-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+
+{{- if .IsHome }}
+{{- with resources.Get "css/home.css" }}
+{{- $css := . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- end }}
+{{- else if not $cv }}
+{{- with resources.Get "css/site.css" }}
+{{- $css := . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- end }}
+{{- with resources.Get "js/site.js" }}
+<script defer src="{{ (. | minify | fingerprint).RelPermalink }}"></script>
+{{- end }}
+{{- else }}
+{{- /* ---- CV pages: the theme's stylesheet bundle, color modes and navbar script ---- */}}
+{{- $schemeName := site.Params.colorScheme | default "default" -}}
+{{- $scheme := index hugo.Data.colorSchemes $schemeName -}}
+{{- if and site.Params.primaryColor site.Params.primaryColor.light -}}
+  {{- $scheme = dict "light" site.Params.primaryColor.light "dark" (site.Params.primaryColor.dark | default site.Params.primaryColor.light) "name" "Custom" -}}
+  {{- $schemeName = "custom" -}}
+{{- else if not $scheme -}}
+  {{- $schemeName = "default" -}}
+  {{- $scheme = index hugo.Data.colorSchemes "default" -}}
+{{- end -}}
+{{- $cssResources := slice }}
+{{- range site.Params.plugins.css }}
+  {{- with resources.Get .URL }}{{ $cssResources = $cssResources | append . }}{{ end }}
+{{- end }}
+{{- if gt (len $cssResources) 0 }}
+  {{- with (templates.Defer (dict "key" "adritian-css-bundle" "data" $cssResources)) }}
+  {{- $css := . | resources.Concat "css/bundle.css" }}
+  {{- if hugo.IsProduction }}{{ $css = $css | minify | fingerprint }}{{ end }}
+  <link rel="preload" href="{{ $css.RelPermalink }}" as="style" onload="this.onload=null;this.rel='stylesheet'" {{ if hugo.IsProduction }}integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous"{{ end }} />
+  <noscript><link rel="stylesheet" href="{{ $css.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous"{{ end }} /></noscript>
+  {{- end }}
+{{- end }}
+{{- range site.Params.plugins.scss }}
+  {{- $scss := resources.Get .URL }}
+  {{- if $scss }}
+    {{- $scss = $scss | resources.ExecuteAsTemplate (printf "scss/%s-%s" $schemeName (path.Base .URL)) (dict "scheme" $scheme) }}
+    {{- $style := $scss | css.Sass }}
+    {{- if hugo.IsProduction }}{{ $style = $style | resources.Minify | resources.Fingerprint }}{{ end }}
+    <link rel="stylesheet" href="{{ $style.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $style.Data.Integrity }}" crossorigin="anonymous"{{ end }} />
+  {{- end }}
+{{- end }}
+{{- $colorModes := resources.Get "js/color-modes.js" }}
+{{- if hugo.IsProduction }}{{ $colorModes = $colorModes | resources.Minify | resources.Fingerprint }}{{ end }}
+<script defer src="{{ $colorModes.RelPermalink }}"></script>
+{{- $overflow := resources.Get "js/navbar-overflow.js" }}
+{{- if hugo.IsProduction }}{{ $overflow = $overflow | resources.Minify | resources.Fingerprint }}{{ end }}
+<script defer src="{{ $overflow.RelPermalink }}" data-navbar-overflow-mode="{{ site.Params.navbarOverflow.mode | default "dropdown" }}"></script>
+<link rel="preload" href="{{ "js/library/lozad.min.js" | absURL }}" as="script">
+<script async src="{{ "js/library/lozad.min.js" | absURL }}"></script>
+{{- end }}

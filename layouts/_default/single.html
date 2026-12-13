@@ -1,0 +1,21 @@
+{{- /* A plain text page of the site frame: contact, imprint, privacy, terms. */ -}}
+{{ define "main" }}
+<article class="s-page">
+  <div class="s-wrap">
+    <header class="s-page__head">
+      <p class="s-label">{{ .Params.label | default (i18n "s_legal_label") }}</p>
+      <h1>{{ .Params.heading | default .Title }}</h1>
+      {{- with .Params.lead }}<p>{{ . | markdownify }}</p>{{ end }}
+    </header>
+    {{- if eq .Params.layoutKind "contact" }}
+    {{ partial "site/contact.html" . }}
+    {{- end }}
+    <div class="s-prose">
+      {{ .Content }}
+    </div>
+    {{- if and (ne .Params.updated nil) (ne .Params.updated "") }}
+    <p class="s-mono" style="margin-top:2.4em;font-size:13px;color:var(--w-faint)">{{ i18n "s_updated" }}: {{ .Params.updated }}</p>
+    {{- end }}
+  </div>
+</article>
+{{ end }}

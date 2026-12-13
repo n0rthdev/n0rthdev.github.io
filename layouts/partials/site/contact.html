@@ -1,0 +1,18 @@
+{{- /* The ways to get in touch, shown on the contact page. The e-mail address only appears when
+       it is set in params.business.email. */ -}}
+<ul class="s-contact">
+  {{- with site.Params.business.email }}
+  <li>
+    <h2>E-Mail</h2>
+    <p>Am schnellsten erreichen Sie mich per E-Mail. Schreiben Sie kurz, worum es geht.</p>
+    <a class="s-btn s-btn--primary" href="mailto:{{ . }}">{{ . }}</a>
+  </li>
+  {{- end }}
+  {{- with site.Params.business.booking }}
+  <li>
+    <h2>Erstgespräch</h2>
+    <p>Buchen Sie direkt einen Termin für ein kostenloses Erstgespräch (30 Minuten).</p>
+    <a class="s-btn" href="{{ . }}" target="_blank" rel="noopener">Termin buchen</a>
+  </li>
+  {{- end }}
+</ul>

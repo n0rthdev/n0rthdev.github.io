@@ -1,10 +1,55 @@
 baseURL = "https://n0rth.dev/"
 title = "n0rth.dev | Martin Weber"
-languageCode = "en"
+defaultContentLanguage = "de"
+defaultContentLanguageInSubdir = false   # German at the root, English (later) under /en/
+enableRobotsTXT = true                   # renders layouts/robots.txt
+disableKinds = ["taxonomy", "term"]      # no thin tag pages
+enableGitInfo = true                     # lastmod from git (see [frontmatter])
+
+# Markdown copy of every page (index.md next to index.html), /llms.txt and /llms-full.txt
+[mediaTypes."text/markdown"]
+suffixes = ["md"]
+
+[outputFormats.markdown]
+mediaType = "text/markdown"
+baseName = "index"
+isPlainText = true
+rel = "alternate"
+
+[outputFormats.llms]
+mediaType = "text/plain"
+baseName = "llms"
+isPlainText = true
+notAlternative = true
+root = true
+
+[outputFormats.llmsfull]
+mediaType = "text/plain"
+baseName = "llms-full"
+isPlainText = true
+notAlternative = true
+root = true
+
+[outputs]
+home    = ["html", "markdown", "llms", "llmsfull"]
+section = ["html", "markdown"]
+page    = ["html", "markdown"]
+
+[sitemap]
+changeFreq = ""   # Google ignores changefreq and priority, lastmod is what counts
+priority = -1
+
+[frontmatter]
+lastmod = ["lastmod", ":git", "date"]
+
+# Hide the theme's breadcrumb bar on all pages, the header menu covers navigation
+[cascade]
+[cascade.params]
+hideBreadcrumb = true
 
 [module]
 [[module.imports]]
-path = "github.com/n0rthdev/adritian-free-hugo-theme"
+path = "github.com/zetxek/adritian-free-hugo-theme"
 
 ## Base mounts - so your site's assets are available
 [[module.mounts]]
@@ -45,36 +90,50 @@ target = "assets/js/vendor/bootstrap.bundle.min.js"
 source = "node_modules/bootstrap-print-css/css/bootstrap-print.css"
 target = "assets/css/bootstrap-print.css"
 
-[[module.mounts]]
-source = "node_modules/particles.js/particles.js"
-target = "assets/js/vendor/particles.js"
-
 [params]
-title = 'Adritian - a high performance hugo theme by Adrián Moreno'
-description = 'This hugo theme (Adritian) is based on Bootstrap and has features that make it suitable for a personal site, a portfolio or other kind of Single Page Applications.'
+description = 'Martin Weber, Softwareentwickler aus Linz: individuelle Software für Handwerk und KMU. Arbeitsschritte automatisieren, Apps für Mitarbeitende vor Ort, alte Software ablösen. Erstgespräch kostenlos.'
 images = ['/img/og-img.png']
+themeColor = '#15a848'
+
+# Header logo text (falls back to the site title when unset)
+logo_text1 = 'n0rth.dev'
+logo_text2 = 'Martin Weber'
+
 sections = [
   "showcase",
   "about",
   "education",
   "experience",
-#  "client-and-work",
-#  "testimonial",
   "contact",
-#  "newsletter",
 ]
 # If you want to display an image logo in the header, you can add it here
 # logo = '/img/hugo.svg'
 
 homepageExperienceCount = 3
 
-# use particles js for background animation
-particles = true
+[params.primaryColor]
+light = '#15a848'
+dark = '#3fd370'
+
+[params.seo]
+siteName = 'n0rth.dev'
+siteDescription = 'This is the website of Martin Weber the software architect, developer and consultant'
+siteImage = '/img/og-img.png'
+
+[params.seo.person]
+name = 'Martin Weber'
+url = 'https://n0rth.dev/'
+sameAs = [
+  'https://www.linkedin.com/in/martinwe/',
+  'https://github.com/n0rthdev',
+  'https://stackoverflow.com/users/5136656/martin',
+]
 
 [params.analytics]
 ## Analytics parameters.
 ### Supported so far: Vercel (Page Insights, Analytics)
-### And Google (Tag Manager, Analytics)
+### Google (Tag Manager, Analytics)
+### And Plausible
 
 # controls vercel page insights - disabled by default
 # to enable, just set to true
@@ -90,6 +149,10 @@ enabled = false
 code = "GTM-XXXXX"
 enabled = false
 
+# plausible analytics. to enable, set "enabled" to true (domain defaults to the site's host)
+[params.analytics.plausible]
+enabled = false
+
 [build]
 [build.buildStats]
 disableClasses = false
@@ -103,67 +166,50 @@ header = false
 mobileHeader = false
 
 [languages]
-[languages.en]
-disabled = false
-languageCode = 'en'
-languageDirection = 'ltr'
-languageName = 'English'
-title = ''
-weight = 0
-
-[languages.en.menus]
-[[languages.en.menus.header]]
-name = 'Home'
-URL = '/'
+[languages.de]
+label = "Deutsch"
+locale = "de-AT"
+direction = "ltr"
 weight = 1
-#[[languages.en.menus.header]]
-#name = 'About'
-#URL = '#about'
-#weight = 2
-#[[languages.en.menus.header]]
-#name = 'Portfolio'
-#URL = '#portfolio'
-#weight = 3
+contentDir = "content/de"
+title = "n0rth.dev | Martin Weber"
 
-[[languages.en.menus.header]]
+[languages.de.params.footer]
+notice = '© Martin Weber'
+
+# the English version follows later; content/en is not there yet
+[languages.en]
+disabled = true
+label = "English"
+locale = "en-US"
+direction = "ltr"
+weight = 2
+contentDir = "content/en"
+title = "n0rth.dev | Martin Weber"
+
+# main navigation of the site: empty for now, the home page is a single page
+
+# the file tree in the rail of the CV pages
+[[languages.de.menus.header]]
+name = 'Profil'
+identifier = 'readme.md'
+pre = '◆'
+URL = '/cv/'
+weight = 1
+
+[[languages.de.menus.header]]
 name = "Experience"
-URL = "#experience-single"
+identifier = 'experience/'
+pre = '▸'
+URL = "/cv/experience/"
 weight = 4
 
-#[[languages.en.menus.header]]
-#name = "How to"
-#URL = "/blog"
-#weight = 5
-
-[[languages.en.menus.header]]
+[[languages.de.menus.header]]
 name = "Contact"
-URL = "#contact"
+identifier = 'contact.sh'
+pre = '$'
+URL = "/cv/#contact"
 weight = 6
-
-#[[languages.en.menus.footer]]
-#name = "Home"
-#URL = "/"
-#weight = 1
-
-#[[languages.en.menus.footer]]
-#name = "About"
-#URL = "#about"
-#weight = 2
-#
-#[[languages.en.menus.footer]]
-#name = "Portfolio"
-#URL = "#portfolio"
-#weight = 3
-
-#[[languages.en.menus.footer]]
-#name = "Experience"
-#URL = "#experience-single"
-#weight = 4
-#
-#[[languages.en.menus.footer]]
-#name = "Contact"
-#URL = "#contact"
-#weight = 5
 
 
 # Plugins
@@ -178,20 +224,12 @@ URL = "css/adritian-icons.css"
 [[params.plugins.css]]
 URL = "css/bootstrap-print.css"
 
-# JS Plugins
-[[params.plugins.js]]
-URL = "js/rad-animations.js"
-[[params.plugins.js]]
-URL = "js/sticky-header.js"
-[[params.plugins.js]]
-URL = "js/library/fontfaceobserver.js"
-
 # SCSS Plugins
 [[params.plugins.scss]]
 URL = "scss/adritian.scss"
 
 
-# theme/color style 
+# theme/color style
 [params.colorTheme]
 
 ## the following configuration would disable automatic theme selection
@@ -200,25 +238,47 @@ URL = "scss/adritian.scss"
 #  [params.colorTheme.forced]
 #    theme = "dark"
 
-## the following parameter will disable theme override in the footer
-#  [params.colorTheme.selector.disable]
-#  footer = true
-
-
 [params.colorTheme.selector.disable]
 footer = false
 header = true
 mobileHeader = false
 ## by default we allow override AND automatic selection
 
-[params.blog]
-layout = "default"     # options: default, sidebar
-sidebarWidth = "25"    # percentage width of the sidebar
-showCategories = true
-showRecentPosts = true
-recentPostCount = 5
-listStyle = "summary"  # options: simple, summary
-
-
 [params.experience]
 showJobCard = true # Set to false to hide the job card
+
+# ---- business data for structured data, llms.txt and robots.txt -------------------------------
+# Must match the Impressum, LinkedIn and (later) the Google business profile.
+[params.business]
+name        = "n0rth.dev"
+legalName   = "Martin Weber"
+url         = "https://n0rth.dev/"
+image       = "/img/og-img.png"
+email       = "office@n0rth.dev"  # same as in the Impressum
+booking     = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ0_7wWakpY2RGuVbNla4MK7n5nTxUukC0ChYBcKrfGL2_34g4sbdPkrnikF2YW_E7SX-Qo1Us_u"  # Google Kalender, Terminbuchungsseite "Erstgespräch" (30 Min.)
+telephone   = ""                  # not shown on the site
+street      = ""                  # only with a public address (then ProfessionalService)
+postalCode  = ""
+city        = "Linz"
+region      = "Oberösterreich"
+country     = "AT"
+areaServed  = ["AT", "DE", "CH"]
+sameAs = [
+  "https://www.linkedin.com/in/martinwe/",
+  "https://github.com/n0rthdev",
+]
+
+[params.business.person]
+name       = "Martin Weber"
+jobTitle   = "Softwareentwickler & Softwarearchitekt"
+url        = "/cv/"
+image      = "/images/showcase/head_transparent.png"
+knowsAbout = ["Softwarearchitektur", "Java", "Kotlin", "Spring Boot", "Modernisierung von Altsystemen", "Prozessautomatisierung", "Mobile Apps", "KI-gestützte Softwareentwicklung"]
+
+[params.llms]
+title   = "n0rth.dev – Martin Weber"
+summary = "Martin Weber, Softwareentwickler in Linz, Österreich. Individuelle Softwarelösungen für kleine und mittelständische Unternehmen: Abläufe automatisieren, auch mit KI, Warenwirtschaftssysteme, Website und andere Programme anbinden, alte Software modernisieren oder ablösen."
+notes   = "Alle Seiten gibt es auch als Markdown: an die Seiten-URL index.md anhängen. Kontakt: office@n0rth.dev."
+
+[params.robots]
+allowTraining = true   # false = block GPTBot, ClaudeBot, Google-Extended, CCBot ... (search bots stay allowed)

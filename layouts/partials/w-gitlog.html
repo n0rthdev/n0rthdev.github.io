@@ -1,0 +1,17 @@
+{{- /* Positions as git log --graph, newest first. Called with a dict: jobs (experience
+       pages), anchors (link to the descriptions on the same page) and current (the page
+       being shown). The hash is the start of the md5 of the content file's path. */ -}}
+<ol class="w-log" aria-label="Positions">
+  {{- range $i, $job := .jobs }}
+  {{- $here := false }}{{ with $.current }}{{ $here = eq .RelPermalink $job.RelPermalink }}{{ end }}
+  <li class="w-log__row{{ if eq $i 0 }} is-head{{ end }}{{ if $here }} is-here{{ end }}">
+    <a href="{{ if $.anchors }}#{{ $job.File.ContentBaseName }}{{ else }}{{ $job.RelPermalink }}{{ end }}"{{ if $here }} aria-current="page"{{ end }}>
+      <span class="w-log__graph" aria-hidden="true"></span>
+      <span class="w-log__hash">{{ substr (md5 $job.File.Path) 0 7 }}</span>
+      {{- if eq $i 0 }}<span class="w-log__ref">HEAD → main</span>{{ end }}
+      <span class="w-log__msg"><span class="w-strong">{{ $job.Params.jobTitle }}</span> <span class="w-muted">@ {{ $job.Params.company }}</span></span>
+      <span class="w-log__date">{{ replace $job.Params.duration "-" "–" }}</span>
+    </a>
+  </li>
+  {{- end }}
+</ol>

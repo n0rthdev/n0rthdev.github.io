@@ -1,0 +1,83 @@
+{{- /* The CV (/cv/) in the workspace style, rendered from the front matter of content/de/cv/_index.md
+       plus content/de/cv/experience and content/de/cv/education, as a set of windows. */ -}}
+{{ define "main" }}
+{{- $p := .Params }}
+{{- $jobs := (site.GetPage "/cv/experience").RegularPages.ByDate.Reverse }}
+{{- $xpIntro := site.GetPage "/cv/experience" }}
+{{- $education := sort (site.GetPage "/cv/education").RegularPages "Params.year" "desc" }}
+{{- $photo := (resources.Get $p.photo).Process "resize 600x webp q85" }}
+
+<section id="about" class="w-win w-glass w-hero" aria-labelledby="hero-title">
+  {{ partial "w-bar.html" (dict "file" "readme.md" "path" (printf "~/%s/readme.md" site.Params.logo_text1) "meta" "markdown · utf-8") }}
+  <div class="w-win__body w-hero__body">
+    <div class="w-hero__text">
+      <p class="w-comment">&lt;!-- {{ $p.label }} --&gt;</p>
+      <h1 id="hero-title" class="w-hero__title"><span class="w-md" aria-hidden="true"># </span>{{ $p.headline }}</h1>
+      <div class="w-hero__intro">
+        {{- range $p.intro }}
+        <p>{{ . | markdownify }}</p>
+        {{- end }}
+      </div>
+      <div class="w-actions">
+        {{- range $p.actions }}
+        <a class="w-btn{{ if .primary }} w-btn--primary{{ end }}" href="{{ .url | relURL }}"><i class="icon-{{ .icon }}" aria-hidden="true"></i>{{ .text }}</a>
+        {{- end }}
+      </div>
+    </div>
+    <figure class="w-hero__photo">
+      <img src="{{ $photo.RelPermalink }}" width="{{ div $photo.Width 2 }}" height="{{ div $photo.Height 2 }}" alt="{{ site.Params.logo_text2 }}">
+      <figcaption>{{ $p.photoCaption }}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="w-grid">
+  <section class="w-win w-glass" aria-label="Profile">
+    {{ partial "w-bar.html" (dict "file" "profile.yaml" "meta" "yaml") }}
+    <dl class="w-win__body w-yaml">
+      {{- range $p.facts }}
+      <div><dt>{{ replace .label " " "_" }}</dt><dd>"{{ .value }}"</dd></div>
+      {{- end }}
+    </dl>
+  </section>
+  <section id="education" class="w-win w-glass" aria-labelledby="education-title">
+    {{ partial "w-bar.html" (dict "file" "education.yaml" "meta" "yaml") }}
+    <div class="w-win__body w-yaml">
+      <h2 id="education-title" class="w-yaml__key">education:</h2>
+      {{- range $education }}
+      <dl class="w-yaml__item">
+        <div><dt>degree</dt><dd>"{{ .Params.degree }}"</dd></div>
+        <div><dt>school</dt><dd>"{{ .Params.university }}"</dd></div>
+        <div><dt>years</dt><dd class="w-yaml__num">{{ replace .Params.year "-" "–" }}</dd></div>
+      </dl>
+      {{- end }}
+    </div>
+  </section>
+</div>
+
+<section id="experience" class="w-win w-glass" aria-labelledby="experience-title">
+  {{ partial "w-bar.html" (dict "file" "experience" "path" "git log --graph" "meta" (printf "%d commits" (len $jobs))) }}
+  <div class="w-win__body">
+    <h2 id="experience-title" class="visually-hidden">Experience</h2>
+    {{- with $xpIntro }}<p class="w-comment w-xp-intro"># {{ .Content | plainify | htmlUnescape | strings.TrimSpace }}</p>{{ end }}
+    {{ partial "w-gitlog.html" (dict "jobs" (first (site.Params.homepageExperienceCount | default 3) $jobs)) }}
+    <p class="w-more"><a class="w-link" href="{{ (site.GetPage "/cv/experience").RelPermalink }}">git log --all <span class="w-comment"># {{ len $jobs }} positions</span> →</a></p>
+  </div>
+</section>
+
+<section id="contact" class="w-win w-glass w-term" aria-labelledby="contact-title">
+  {{ partial "w-bar.html" (dict "file" "contact.sh" "path" "bash" "meta" "80×24") }}
+  <div class="w-win__body">
+    <h2 id="contact-title" class="w-term__line"><span class="w-prompt">martin@linz</span>:<span class="w-path">~</span>$ ./contact.sh</h2>
+    <p class="w-term__out">Questions about architecture, a project or a team? Get in touch, I'm happy to talk.</p>
+    <ul class="w-term__links" aria-label="Profiles">
+      {{- range $p.links }}
+      <li><a href="{{ .url }}" rel="me"><span class="w-term__arrow" aria-hidden="true">→</span><i class="icon-{{ .icon }}" aria-hidden="true"></i><span class="w-strong">{{ lower .name }}</span><span class="w-muted">{{ .handle }}</span></a></li>
+      {{- end }}
+    </ul>
+    {{- with index $p.actions 0 }}
+    <p class="w-term__line"><span class="w-prompt">martin@linz</span>:<span class="w-path">~</span>$ <a class="w-btn w-btn--primary w-btn--inline" href="{{ .url | relURL }}"><i class="icon-{{ .icon }}" aria-hidden="true"></i>{{ lower .text }}</a><span class="w-cursor" aria-hidden="true">▋</span></p>
+    {{- end }}
+  </div>
+</section>
+{{ end }}

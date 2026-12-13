@@ -1,0 +1,82 @@
+{{- /*
+  One JSON-LD @graph per page. Entities have stable @ids so Google, Bing and LLMs
+  connect them: #website, #business, #person. Everything must match visible content.
+  Landing pages (type: landing) additionally get Service, Breadcrumb and (if faq) FAQPage.
+*/ -}}
+{{- $root := strings.TrimSuffix "/" site.BaseURL -}}
+{{- $b := site.Params.business -}}
+{{- $p := $b.person -}}
+{{- $websiteID := print $root "/#website" -}}
+{{- $businessID := print $root "/#business" -}}
+{{- $personID := print $root "/#person" -}}
+{{- $graph := slice -}}
+{{- $langs := slice -}}{{- range hugo.Sites }}{{ $langs = $langs | append .Language.Lang }}{{ end -}}
+
+{{- /* Person = the expert behind the business (E-E-A-T, entity for LLMs) */ -}}
+{{- $person := dict "@type" "Person" "@id" $personID "name" $p.name "jobTitle" $p.jobTitle "worksFor" (dict "@id" $businessID) -}}
+{{- with $p.url }}{{ $person = merge $person (dict "url" (absURL .)) }}{{ end -}}
+{{- with $p.image }}{{ $person = merge $person (dict "image" (absURL .)) }}{{ end -}}
+{{- with $p.knowsAbout }}{{ $person = merge $person (dict "knowsAbout" .) }}{{ end -}}
+{{- with $b.sameAs }}{{ $person = merge $person (dict "sameAs" .) }}{{ end -}}
+{{- $graph = $graph | append $person -}}
+
+{{- /* Business: ProfessionalService if a public address exists, else Organization */ -}}
+{{- $bizType := cond (ne ($b.street | default "") "") "ProfessionalService" "Organization" -}}
+{{- $biz := dict "@type" $bizType "@id" $businessID "name" $b.name "url" $b.url "founder" (dict "@id" $personID) -}}
+{{- with $b.legalName }}{{ $biz = merge $biz (dict "legalName" .) }}{{ end -}}
+{{- with $b.logo }}{{ $biz = merge $biz (dict "logo" (absURL .)) }}{{ end -}}
+{{- with $b.image }}{{ $biz = merge $biz (dict "image" (absURL .)) }}{{ end -}}
+{{- with $b.email }}{{ $biz = merge $biz (dict "email" .) }}{{ end -}}
+{{- with $b.telephone }}{{ $biz = merge $biz (dict "telephone" .) }}{{ end -}}
+{{- with $b.priceRange }}{{ $biz = merge $biz (dict "priceRange" .) }}{{ end -}}
+{{- with $b.sameAs }}{{ $biz = merge $biz (dict "sameAs" .) }}{{ end -}}
+{{- $areas := slice -}}{{- range $b.areaServed }}{{ $areas = $areas | append (dict "@type" "Country" "name" .) }}{{ end -}}
+{{- with $areas }}{{ $biz = merge $biz (dict "areaServed" .) }}{{ end -}}
+{{- $addr := dict "@type" "PostalAddress" "addressLocality" $b.city "addressRegion" $b.region "addressCountry" $b.country -}}
+{{- with $b.street }}{{ $addr = merge $addr (dict "streetAddress" . "postalCode" $b.postalCode) }}{{ end -}}
+{{- $biz = merge $biz (dict "address" $addr) -}}
+{{- $graph = $graph | append $biz -}}
+
+{{- $graph = $graph | append (dict "@type" "WebSite" "@id" $websiteID "url" (print $root "/") "name" $b.name "publisher" (dict "@id" $businessID) "inLanguage" $langs) -}}
+
+{{- /* WebPage for the current URL */ -}}
+{{- $pageID := print .Permalink "#webpage" -}}
+{{- $page := dict "@type" "WebPage" "@id" $pageID "url" .Permalink "name" (.Params.seoTitle | default .Title) "inLanguage" .Lang "isPartOf" (dict "@id" $websiteID) "about" (dict "@id" $businessID) "author" (dict "@id" $personID) -}}
+{{- with .Description }}{{ $page = merge $page (dict "description" .) }}{{ end -}}
+{{- if not .Lastmod.IsZero }}{{ $page = merge $page (dict "dateModified" (.Lastmod.Format "2006-01-02")) }}{{ end -}}
+{{- if not .Date.IsZero }}{{ $page = merge $page (dict "datePublished" (.Date.Format "2006-01-02")) }}{{ end -}}
+{{- with .Params.images }}{{ $page = merge $page (dict "primaryImageOfPage" (dict "@type" "ImageObject" "url" (index . 0 | absURL))) }}{{ end -}}
+
+{{- if not .IsHome -}}
+  {{- $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" .Site.Home.Title "item" .Site.Home.Permalink) -}}
+  {{- $pos := 2 -}}
+  {{- with .Parent }}{{ if not .IsHome }}{{ $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $pos "name" .Title "item" .Permalink) }}{{ $pos = add $pos 1 }}{{ end }}{{ end -}}
+  {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $pos "name" .Title "item" .Permalink) -}}
+  {{- $bcID := print .Permalink "#breadcrumb" -}}
+  {{- $graph = $graph | append (dict "@type" "BreadcrumbList" "@id" $bcID "itemListElement" $crumbs) -}}
+  {{- $page = merge $page (dict "breadcrumb" (dict "@id" $bcID)) -}}
+{{- end -}}
+
+{{- /* Landing page: the offered service */ -}}
+{{- with .Params.service -}}
+  {{- $svcID := print $.Permalink "#service" -}}
+  {{- $svc := dict "@type" "Service" "@id" $svcID "name" (.name | default $.Title) "provider" (dict "@id" $businessID) "url" $.Permalink -}}
+  {{- with .serviceType }}{{ $svc = merge $svc (dict "serviceType" .) }}{{ end -}}
+  {{- with $.Description }}{{ $svc = merge $svc (dict "description" .) }}{{ end -}}
+  {{- $sa := slice -}}{{- range (.areaServed | default $b.areaServed) }}{{ $sa = $sa | append (dict "@type" "Country" "name" .) }}{{ end -}}
+  {{- with $sa }}{{ $svc = merge $svc (dict "areaServed" .) }}{{ end -}}
+  {{- with .audience }}{{ $svc = merge $svc (dict "audience" (dict "@type" "BusinessAudience" "audienceType" .)) }}{{ end -}}
+  {{- $graph = $graph | append $svc -}}
+  {{- $page = merge $page (dict "mainEntity" (dict "@id" $svcID)) -}}
+{{- end -}}
+
+{{- /* FAQ: no Google rich result since 2026, but harmless and useful for Bing/LLMs.
+       Only emitted because the same Q&A is visible on the page. */ -}}
+{{- with .Params.faq -}}
+  {{- $qs := slice -}}
+  {{- range . }}{{ $qs = $qs | append (dict "@type" "Question" "name" .q "acceptedAnswer" (dict "@type" "Answer" "text" .a)) }}{{ end -}}
+  {{- $graph = $graph | append (dict "@type" "FAQPage" "@id" (print $.Permalink "#faq") "isPartOf" (dict "@id" $pageID) "mainEntity" $qs) -}}
+{{- end -}}
+
+{{- $graph = $graph | append $page -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}</script>

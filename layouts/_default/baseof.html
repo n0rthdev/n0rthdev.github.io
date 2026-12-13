@@ -1,0 +1,38 @@
+{{- /* Two frames around the same content block: the workspace frame for the CV pages (section
+       "cv": file rail, glass windows, status bar) and the site frame for everything else
+       (home, services, contact, legal pages). */ -}}
+{{- $cv := eq .Section "cv" -}}
+<!DOCTYPE html>
+<html lang="{{ .Params.htmlLang | default .Lang }}" dir="ltr">
+<head>
+    {{ partial "head.html" . }}
+    {{- if $cv }}
+    {{ partial "head_custom.html" . }}
+    {{- if ne .Site.Params.viewTransitions false }}
+    <meta name="view-transition" content="same-origin" />
+    {{- end }}
+    {{- end }}
+</head>
+
+{{- /* The home page is a plain single page (class "p", assets/css/home.css) without header and footer. */ -}}
+<body class="{{ if $cv }}w{{ else if .IsHome }}p home{{ else }}s{{ end }}{{ with .File }} page-{{ .ContentBaseName }}{{ end }}">
+    {{- if $cv }}
+    {{ partial "header.html" . }}
+    {{- else if not .IsHome }}
+    {{ partial "site/header.html" . }}
+    {{- end }}
+
+    <main id="main-content" class="{{ if $cv }}w-main{{ else if not .IsHome }}s-main{{ end }}" tabindex="-1">
+        {{ block "main" . }}{{ end }}
+    </main>
+
+    {{- if $cv }}
+    {{ partial "footer.html" . }}
+    {{ partial "base-foot.html" . }}
+    {{- else if not .IsHome }}
+    {{ partial "site/footer.html" . }}
+    {{- end }}
+
+    {{ block "footerfiles" . }}{{ end }}
+</body>
+</html>

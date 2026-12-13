@@ -1,0 +1,54 @@
+{{- /*
+  SEO/GEO head for every page. Replaces the title/meta/OG part of the theme head.
+  Front matter used: title, seoTitle, description, noindex, images, translationKey.
+*/ -}}
+{{- $title := .Title -}}
+{{- if not .IsHome }}{{ $title = printf "%s | %s" .Title site.Params.business.name }}{{ end -}}
+{{- with .Params.seoTitle }}{{ $title = . }}{{ end -}}
+{{- $desc := .Description | default site.Params.description -}}
+{{- $img := "" -}}
+{{- with .Params.images }}{{ $img = index . 0 | absURL }}{{ else }}{{ with site.Params.business.image }}{{ $img = . | absURL }}{{ end }}{{ end -}}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<link rel="canonical" href="{{ .Permalink }}">
+{{- if or .Params.noindex .Draft }}
+<meta name="robots" content="noindex, follow">
+{{- else }}
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+{{- end }}
+
+{{- /* hreflang: every language version incl. itself, x-default = the default language (German) */}}
+{{- if .IsTranslated }}
+{{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Lang }}" href="{{ .Permalink }}">
+{{- end }}
+{{- with where .AllTranslations "Lang" hugo.Sites.Default.Language.Lang }}
+<link rel="alternate" hreflang="x-default" href="{{ (index . 0).Permalink }}">
+{{- end }}
+{{- end }}
+
+{{- /* Machine-readable copies for LLMs/agents (same content as the HTML) */}}
+{{- with .OutputFormats.Get "markdown" }}
+<link rel="alternate" type="text/markdown" href="{{ .Permalink }}" title="Markdown">
+{{- end }}
+<link rel="describedby" type="text/plain" href="{{ "llms.txt" | absURL }}">
+
+{{- /* Open Graph / social previews */}}
+<meta property="og:type" content="{{ if .IsHome }}website{{ else }}article{{ end }}">
+<meta property="og:site_name" content="{{ site.Params.business.name }}">
+<meta property="og:title" content="{{ .Params.seoTitle | default .Title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:locale" content="{{ replace .Site.Language.Locale "-" "_" }}">
+{{- range .Translations }}
+<meta property="og:locale:alternate" content="{{ replace .Site.Language.Locale "-" "_" }}">
+{{- end }}
+{{- with $img }}
+<meta property="og:image" content="{{ . }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- end }}
+{{- if not .Lastmod.IsZero }}
+<meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">
+{{- end }}
+
+{{ partial "seo/jsonld.html" . }}

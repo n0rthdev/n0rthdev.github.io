@@ -1,0 +1,21 @@
+{{- /* One position in its window, with git log of all positions below. */ -}}
+{{ define "main" }}
+{{- $jobs := (site.GetPage "/cv/experience").RegularPages.ByDate.Reverse }}
+<article class="w-win w-glass" aria-labelledby="page-title">
+  {{ partial "w-bar.html" (dict "file" (printf "%s.md" .File.ContentBaseName) "path" (printf "~/%s/experience/%s.md" site.Params.logo_text1 .File.ContentBaseName) "meta" (replace .Params.duration "-" "–")) }}
+  <div class="w-win__body">
+    <p class="w-comment"><a class="w-link" href="{{ (site.GetPage "/cv/experience").RelPermalink }}">← cd ../experience</a></p>
+    <header class="w-job__head">
+      <h1 id="page-title" class="w-page__title">{{ .Params.jobTitle }}</h1>
+      <p><span class="w-strong">{{ .Params.company }}</span> <span class="w-muted">· {{ .Params.location }} · {{ replace .Params.duration "-" "–" }}</span></p>
+    </header>
+    <div class="w-prose">{{ .Content }}</div>
+  </div>
+</article>
+<section class="w-win w-glass" aria-label="All positions">
+  {{ partial "w-bar.html" (dict "file" "experience" "path" "git log --all --graph" "meta" (printf "%d commits" (len $jobs))) }}
+  <div class="w-win__body">
+    {{ partial "w-gitlog.html" (dict "jobs" $jobs "current" .) }}
+  </div>
+</section>
+{{ end }}

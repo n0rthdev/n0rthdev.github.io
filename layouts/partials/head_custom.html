@@ -1,0 +1,15 @@
+{{- /* CV pages only (section "cv"): the workspace style (assets/css/workspace.css) and the
+       side dashboard on the free right edge (assets/js/sidefx*.js). The panels register
+       themselves first, sidefx.js owns the canvas and the button in the status bar. */ -}}
+{{- with resources.Get "css/workspace.css" }}
+{{- $css := . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- end }}
+{{- range $name := slice "sidefx-agent" "sidefx-dash" }}
+{{- with resources.Get (printf "js/%s.js" $name) }}
+<script defer src="{{ (. | minify | fingerprint).RelPermalink }}"></script>
+{{- end }}
+{{- end }}
+{{- with resources.Get "js/sidefx.js" }}
+<script defer src="{{ (. | minify | fingerprint).RelPermalink }}"></script>
+{{- end }}
